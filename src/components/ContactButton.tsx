@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function ContactButton() {
     const email = "aagupit@upv.edu.es";
     const subject = encodeURIComponent("Consulta desde tu web");

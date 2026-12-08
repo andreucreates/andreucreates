@@ -1,82 +1,51 @@
-import { supabase } from "./supabaseClient.js";
-import Mensaje from "../models/Mensaje.js";
-
-/**
- * Inserta un mensaje en la tabla "Mensaje"
- * @param {{ nombre: string, correo: string, mensaje: string }} payload
- * @returns {Promise<any>} Devuelve el registro insertado (id, created_at, etc.)
- */
+import Mensaje, { type MensajeApi } from "../models/Mensaje";
+import { apiFetch } from "./api";
 
 export type MensajeInsert = {
-  nombre: string
-  correo: string
-  mensaje: string
+  nombre: string;
+  correo: string;
+  mensaje: string;
+};
+
+export type MensajeUpdate = Partial<MensajeInsert>;
+
+export async function createMensaje(payload: MensajeInsert): Promise<Mensaje> {
+  const data = await apiFetch<MensajeApi>("/api/mensajes", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+  return Mensaje.fromApi(data);
 }
 
-export type MensajeRow = {
-  id: string
-  created_at: string
-  nombre: string
-  correo: string
-  mensaje: string
+export async function getAllMensajes(): Promise<Mensaje[]> {
+  const data = await apiFetch<MensajeApi[]>("/api/mensajes");
+
+  return data.map(Mensaje.fromApi);
 }
 
-export async function createMensaje(payload: MensajeInsert): Promise<Mensaje>{
-  const { nombre, correo, mensaje } = payload;
+export async function getMensajeById(id: number): Promise<Mensaje | null> {
+  const data = await apiFetch<MensajeApi | null>(`/api/mensajes/${id}`);
 
-  const { data, error } = await supabase
-    .from("Mensajes")
-    .insert([{ nombre, correo, mensaje }])
-    .select()
-    .single();
-
-  if (error) {
-    console.error("Mensaje:", error.message);
-    throw error;
-  }
-
-  return data;
+  return data ? Mensaje.fromApi(data) : null;
 }
 
-export async function getMensajeById(id: string) {
-  const { data, error } = await supabase
-    .from("Mensajes")
-    .select("*")
-    .eq("id", id)
-    .single()
+export async function updateMensaje(
+  id: number,
+  payload: MensajeUpdate
+): Promise<Mensaje> {
+  const data = await apiFetch<MensajeApi>(`/api/mensajes/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 
-  if (error) {
-    console.error("Mensaje:", error.message);
-    throw error;
-  }
-
-  return data ? Mensaje.fromSupabase(data) : null
+  return Mensaje.fromApi(data);
 }
 
-export async function getAllMensajes() {
-  const { data, error } = await supabase
-    .from("Mensajes")
-    .select("*")
+export async function deleteMensajeById(id: number): Promise<boolean> {
+  await apiFetch<{ id: number }>(`/api/mensajes/${id}`, {
+    method: "DELETE",
+  });
 
-  if (error) {
-    console.error("Mensaje:", error.message);
-    throw error;
-  }
-
-  return data.map(datoPlano => Mensaje.fromSupabase(datoPlano))
-}
-
-export async function deleteMensajeById(id: string) {
-  const { data, error } = await supabase
-    .from("Mensajes")
-    .delete()
-    .eq("id", id)
-    .select()
-
-  if (error) {
-    console.error("Mensaje:", error.message);
-    throw error;
-  }
-
-  return data.length > 0
+  return true;
 }

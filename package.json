@@ -6,20 +6,18 @@
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "vite",
-    "dev:server": "npm --prefix services run dev",
+    "dev:server": "npm --prefix server run dev",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:init": "npm --prefix server run db:init",
+    "seed:admin": "npm --prefix server run seed:admin"
   },
   "dependencies": {
-    "@react-email/components": "^0.5.7",
-    "@supabase/supabase-js": "^2.90.0",
     "@tailwindcss/vite": "^4.3.3",
-    "cors": "^2.8.5",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
     "react-hot-toast": "^2.6.0",
     "react-router-dom": "^7.9.3",
-    "resend": "^6.5.2",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
@@ -35,10 +33,5 @@
     "typescript": "~5.8.3",
     "typescript-eslint": "^8.44.0",
     "vite": "^7.1.7"
-  },
-  "description": "This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.",
-  "main": "eslint.config.js",
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  }
 }

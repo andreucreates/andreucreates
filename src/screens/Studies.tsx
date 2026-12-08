@@ -1,25 +1,61 @@
-import circulos from '../assets/unionIcono.svg'
+const estudios = [
+  {
+    periodo: "2018 — 2020",
+    titulo: "Bachillerato de Ciencias y Tecnologías",
+    centro: "Instituto de Educación Secundaria Pere Boïl",
+    detalle:
+      "Formación preuniversitaria en el itinerario de ciencias y tecnología.",
+  },
+  {
+    periodo: "2020 — actualidad",
+    titulo: "Grado en Ingeniería Informática",
+    centro: "Universidad Politécnica de Valencia",
+    detalle:
+      "Especialidad en Ingeniería de Software. Actualmente cursando el último año.",
+  },
+];
 
 export default function Studies() {
-    return (
-        <div className="flex flex-col gap-8 mb-10">
-            <h1 className='text-2xl font-semibold'>Mi trayectoria académica</h1>
+  return (
+    <div className="pb-10">
+      <header className="max-w-2xl">
+        <h1 className="display text-4xl md:text-5xl">Estudios</h1>
+        <p className="mt-4 text-lg leading-8 text-ink-soft">
+          Mi trayectoria académica, desde el bachillerato tecnológico hasta el
+          grado universitario.
+        </p>
+      </header>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-center">
-                <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-950 p-6">
-                    <h2 className='text-lg font-semibold'>Bachillerato de Ciencias y Tecnologías</h2>
-                    <h4 className='text-sm font-medium text-indigo-400'>Instituto de Educación Secundaria Pere Boïl</h4>
-                    <h6 className='text-xs uppercase tracking-wide text-slate-500'>2018 - 2020</h6>
-                </div>
-                <div className='flex items-center justify-center'>
-                    <img src={circulos} alt="" width={200} height={80} />
-                </div>
-                <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-950 p-6">
-                    <h2 className='text-lg font-semibold'>Grado en Ingeniería Informática</h2>
-                    <h4 className='text-sm font-medium text-indigo-400'>Universidad Politécnica de Valencia</h4>
-                    <h6 className='text-xs uppercase tracking-wide text-slate-500'>2020 - actualidad</h6>
-                </div>
+      <ol className="mt-12">
+        {estudios.map((estudio) => (
+          <li
+            key={estudio.titulo}
+            className="grid gap-4 border-t border-rule py-8 last:border-b md:grid-cols-[180px_1fr] md:gap-10"
+          >
+            <div className="flex items-center gap-3 md:items-start md:pt-1">
+              <span
+                className="h-2.5 w-2.5 shrink-0 bg-signal"
+                aria-hidden="true"
+              />
+              <span className="text-sm tabular-nums text-signal-dark">
+                {estudio.periodo}
+              </span>
             </div>
-        </div>
-    )
+
+            <div>
+              <h2 className="display text-2xl md:text-3xl">
+                {estudio.titulo}
+              </h2>
+              <p className="mt-2 text-sm font-medium text-ink-soft">
+                {estudio.centro}
+              </p>
+              <p className="mt-3 max-w-[62ch] text-sm leading-6 text-muted">
+                {estudio.detalle}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
 }

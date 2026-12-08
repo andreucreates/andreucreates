@@ -1,56 +1,45 @@
-import { supabase } from "./supabaseClient";
+import { apiFetch, clearToken, getToken, setToken } from "./api";
+
+export type AuthUser = {
+  id: number;
+  correo: string;
+  rol: string;
+};
 
 export async function signIn(correo: string, password: string) {
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: correo,
+  const data = await apiFetch<{ token: string; usuario: AuthUser }>(
+    "/api/auth/login",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        correo: correo.trim(),
         password,
-    })
-    if (error) throw error
-    return data
-}
-
-export async function signUp(correo: string, password: string) {
-    const { data, error } = await supabase.auth.signUp({
-        email: correo,
-        password,
-    })
-    if (error) throw error
-    return data
-}
-
-export async function signOut() {
-    const { error } = await supabase.auth.signOut()
-    if (error) throw error
-}
-
-export async function getUser() {
-    const {data: { user }, error} = await supabase.auth.getUser()
-
-    if (error){
-        console.error("Error al obtener el usuario", error.message)
-        return null
+      }),
     }
+  );
 
-    if (!user){
-        console.warn("No hay una sesión activa")
-        return null
-    } 
+  setToken(data.token);
 
-    return user
+  return data;
 }
 
-export async function getUserId() {
-    const {data: {user}, error} = await supabase.auth.getUser()
+export async function signOut(): Promise<void> {
+  clearToken();
+}
 
-    if (error){
-        console.error("Error al obtener el usuario", error.message)
-        return null
-    }
+export async function getUser(): Promise<AuthUser | null> {
+  if (!getToken()) return null;
 
-    if (!user){
-        console.warn("No hay una sesión activa")
-        return null
-    } 
+  try {
+    return await apiFetch<AuthUser>("/api/auth/me");
+  } catch {
+    clearToken();
+    return null;
+  }
+}
 
-    return user.id
+export async function getUserId(): Promise<number | null> {
+  const usuario = await getUser();
+
+  return usuario?.id ?? null;
 }

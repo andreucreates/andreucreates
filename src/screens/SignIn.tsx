@@ -1,78 +1,128 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom";
-import ojoVisible from "../assets/ojoVisible.png"
-import ojoNoVisible from "../assets/ojoNoVisible.png"
-import ACLogo from "../assets/ac-logo.svg"
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { signIn } from "../services/authServices";
 import toast, { Toaster } from "react-hot-toast";
 
 export default function SignIn() {
-    const navigate = useNavigate()
+  const navigate = useNavigate();
 
-    const [correo, setCorreo] = useState("")
-    const [password, setPassword] = useState("")
-    const [visible, setVisible] = useState(false)
+  const [correo, setCorreo] = useState("");
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [cargando, setCargando] = useState(false);
 
-    const trySignIn = async () => {
-        try {
-            const data = await signIn(correo, password)
+  const trySignIn = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setCargando(true);
 
-            if(data.session) {
-                navigate("/buzon")
-                return
-            }
-        } catch (e) {
-            const message = e instanceof Error ? e.message : "Ha ocurrido un error"
-            toast.error(message)
-        }
+    try {
+      const data = await signIn(correo, password);
+
+      if (data.token) {
+        navigate("/buzon");
+      }
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Ha ocurrido un error";
+      toast.error(message);
+    } finally {
+      setCargando(false);
     }
+  };
 
-    return (
-        <div className="flex flex-col gap-8 items-center mb-10">
-            <h1 className="text-6xl text-slate-950 font-bold">Acceso a modulo administrativo</h1>
-            <img src={ACLogo} className="w-40 h-40"/>
-            <div className="flex flex-col gap-4">
-                <label className="text-slate-950">Correo:</label>
-                <input
-                    className="w-64 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition-colors"
-                    id="mail-input"
-                    type="email"
-                    placeholder="Introduzca su correo"
-                    value={correo}
-                    onChange={(e) => setCorreo(e.target.value)}
-                />
+  return (
+    <div className="blueprint flex min-h-screen flex-col">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5 md:px-10">
+        <Link
+          to="/"
+          className="flex items-center gap-3 text-sm font-semibold"
+          aria-label="Volver al portfolio"
+        >
+          <span className="h-2.5 w-2.5 bg-signal" aria-hidden="true" />
+          Andreu Aguado
+        </Link>
+        <Link to="/" className="link text-sm">
+          Volver al portfolio
+        </Link>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center px-6 py-12">
+        <div className="w-full max-w-sm border border-ink bg-paper p-7 shadow-[6px_6px_0_0_#0d1a22] md:p-8">
+          <div className="flex items-center gap-4 border-b border-rule pb-5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-ink text-sm font-bold text-paper">
+              AC
+            </span>
+            <div>
+              <p className="text-xs text-muted">Acceso privado</p>
+              <h1 className="display text-2xl">Módulo administrativo</h1>
             </div>
-            <div className="flex flex-col gap-4 relative">
-                <label className="text-slate-950">Contraseña</label>
-                <input
-                    className="w-64 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 pr-10 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-yellow-500 transition-colors"
-                    id="password-input"
-                    type={visible ? "visible" : "password"}
-                    placeholder="Introduzca su correo"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                />
-                <button
-                    onClick={() => setVisible((v) => !v)}
-                    className="absolute right-2 bottom-2 h-6 w-6 flex items-center justify-center"
+          </div>
+
+          <form onSubmit={trySignIn} className="mt-6 flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="mail-input" className="text-sm font-medium">
+                Correo
+              </label>
+              <input
+                id="mail-input"
+                type="email"
+                autoComplete="email"
+                placeholder="tu@correo.com"
+                value={correo}
+                onChange={(e) => setCorreo(e.target.value)}
+                className="field"
+                required
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-4">
+                <label
+                  htmlFor="password-input"
+                  className="text-sm font-medium"
                 >
-                    <img 
-                        src={visible ? ojoNoVisible : ojoVisible}
-                        alt={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-                        className="h-5 w-5 brightness-0 invert"
-                    />
-                </button>
-            </div>
-            <div className="flex flex-col">
+                  Contraseña
+                </label>
                 <button
-                    className="border border-slate-950 px-5 py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-medium transition-colors"
-                    onClick={trySignIn}
+                  type="button"
+                  onClick={() => setVisible((v) => !v)}
+                  aria-pressed={visible}
+                  className="text-xs text-muted underline underline-offset-2 transition-colors hover:text-ink"
                 >
-                    Iniciar sesión
+                  {visible ? "Ocultar" : "Mostrar"}
                 </button>
-                {/* <NavLink to="/signUp">¿Aún no tienes cuenta? Registrate</NavLink> */}
+              </div>
+              <input
+                id="password-input"
+                type={visible ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Tu contraseña"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="field"
+                required
+              />
             </div>
-            <Toaster position="top-left"/>
+
+            <button type="submit" className="btn mt-2 w-full" disabled={cargando}>
+              {cargando ? "Entrando…" : "Iniciar sesión"}
+            </button>
+          </form>
         </div>
-    )
+      </div>
+
+      <Toaster
+        position="top-left"
+        toastOptions={{
+          style: {
+            borderRadius: 0,
+            border: "1px solid #0d1a22",
+            background: "#0d1a22",
+            color: "#edf1f2",
+            fontSize: "14px",
+          },
+        }}
+      />
+    </div>
+  );
 }
