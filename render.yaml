@@ -1,0 +1,28 @@
+# Blueprint de Render para la API Express.
+# Render lo detecta al crear un "Blueprint" apuntando a este repositorio.
+services:
+  - type: web
+    name: andreucreates-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # URL y token de Turso Cloud (se piden al crear el Blueprint).
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      # Render genera un secreto aleatorio para firmar los JWT.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
+      # Añade aquí la URL de Vercel si vas a probar sin dominio propio.
+      - key: CORS_ORIGINS
+        value: https://andreucreates.dev
